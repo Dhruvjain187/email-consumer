@@ -77,8 +77,9 @@ class Consumer:
                         f"StreamSeq={meta.sequence.stream}, "
                         f"ConsumerSeq={meta.sequence.consumer}, "
                         f"NumDelivered={meta.num_delivered}, "
-                        f"reply={msg.reply}"
-                        f"PayloadId={payload['id']}"
+                        f"reply={msg.reply}, "
+                        f"type={payload.get('type')}, "
+                        f"email={payload.get('email')}"
                     )
 
                     future = self.executor.submit(
@@ -97,13 +98,18 @@ class Consumer:
                         logger.error(f"Worker failed: {e}")
                         success = False
 
+                    label = payload.get("email") or payload.get("type") or "unknown"
+
                     if success:
-                        print(f"[{time.strftime('%H:%M:%S')}] ACK {payload['id']}")
-                        await msg.ack()
-                        print(f"[{time.strftime('%H:%M:%S')}] ACK SENT {payload['id']}")
-                        # await msg.ack_sync()
+                        try:
+                            print(f"[{time.strftime('%H:%M:%S')}] ACK START {label}")
+                            # await msg.ack()
+                            await msg.ack_sync(timeout=5)
+                            print(f"[{time.strftime('%H:%M:%S')}] ACK SUCCESS {label}")
+                        except Exception as e:
+                            logger.exception(f"ACK FAILED for {label}: {e}")
                     else:
-                        print(f"[{time.strftime('%H:%M:%S')}] NAK {payload['id']}")
+                        print(f"[{time.strftime('%H:%M:%S')}] NAK {label}")
                         await msg.nak()
 
             except Exception as e:

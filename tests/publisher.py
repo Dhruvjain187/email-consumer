@@ -10,7 +10,7 @@ async def main():
     nc = Client()
     await nc.connect(NATS_URL)
 
-    for i in range(1, 26):
+    for i in range(1, 101):
         payload = {
             "id": i,
             "to": f"user{i}@example.com",

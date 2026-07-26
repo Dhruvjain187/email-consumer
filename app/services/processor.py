@@ -12,12 +12,13 @@ class Processor:
 
     def process(self,payload:dict[str,Any])->bool:
         try:
-            if payload["id"] == 1 and payload["id"] not in self.failed_once:
-                self.failed_once.add(payload["id"])
-                logger.info("Intentionally failing message 1")
-                raise Exception("Intentional failure for testing")
+            api_payload = {
+                key: value
+                for key, value in payload.items()
+                if key != "type"
+            }
 
-            self.email_client.send(payload)
+            self.email_client.send(api_payload)
             logger.info("Email processed successfully")
             return True
 
