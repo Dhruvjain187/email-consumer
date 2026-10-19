@@ -87,7 +87,9 @@ Update values if required.
 | STREAM_NAME | EMAIL |
 | CONSUMER_NAME | email-consumer |
 | SUBJECT | email.send |
-| EMAIL_SERVICE_URL | http://localhost:8000/api/v1/send-email |
+| EMAIL_SERVICE_URL | http://localhost:3002/api/v1/email/send |
+| FRONTEND_URL | http://localhost:3000 |
+| EVENT_TEMPLATE_MAP | `{"invite-user":"invite","project-invite":"project-invite"}` |
 | FETCH_BATCH_SIZE | 5 |
 | WORKER_THREADS | 3 |
 | BATCH_TIMEOUT | 20 |
@@ -95,6 +97,21 @@ Update values if required.
 | ACK_WAIT_SECONDS | 30 |
 | MAX_REDELIVERIES | 5 |
 | MAX_ACK_PENDING | 1000 |
+
+### Event → template mapping
+
+`EVENT_TEMPLATE_MAP` maps NATS event `type` to the mail-service template name.
+Events may also set `template` + `context` directly; the map is only a fallback.
+
+The consumer POSTs to the general send API:
+
+```json
+{
+  "to": "user@example.com",
+  "template": "project-invite",
+  "context": { "...": "..." }
+}
+```
 
 ---
 
